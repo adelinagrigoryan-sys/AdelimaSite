@@ -1,0 +1,348 @@
+Скопируйте этот код в один файл с расширением .html (например, index.html) и откройте его в браузере. 
+
+Важно: чтобы чат заработал, вам нужно получить бесплатный API-токен на портале СберДевелоперс (developers.sber.ru), авторизовавшись через Сбер ID. После получения ключа замените текст ВАШ_API_ТОКЕН_ЗДЕСЬ в строке 15 этого кода на ваш настоящий токен.
+
+html
+Копировать
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио Аделины</title>
+    <style>
+        :root {
+            --bg-color-light: #f4f4f9;
+            --text-color-light: #333;
+            --container-bg-light: #ffffff;
+            --accent-color-light: #6366f1;
+        }
+
+        .dark-theme {
+            --bg-color-light: #1a1a2e;
+            --text-color-light: #eaeaea;
+            --container-bg-light: #16213e;
+            --accent-color-light: #e94560;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color-light);
+            color: var(--text-color-light);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .theme-switcher input[type="checkbox"] {
+            display: none;
+        }
+
+        .theme-switcher label {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 30px;
+            background-color: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            font-size: 14px;
+            z-index: 100;
+            padding-left: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .theme-switcher label::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        #theme-toggle:checked + label {
+            background-color: #444;
+        }
+
+        #theme-toggle:checked + label::after {
+            transform: translateX(30px);
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--accent-color-light);
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .about-me, .chat-section {
+            background-color: var(--container-bg-light);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .about-me h2, .chat-section h2 {
+            margin-bottom: 20px;
+            color: var(--accent-color-light);
+            border-bottom: 2px solid var(--accent-color-light);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .chat-container {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chat-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #fafafa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dark-theme #chat-messages {
+            background-color: #0f172a;
+            border-bottom-color: #334155;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background-color: var(--accent-color-light);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        #chat-form {
+            display: flex;
+            padding: 15px;
+            background-color: #fff;
+        }
+
+        .dark-theme #chat-form {
+            background-color: #1e293b;
+        }
+
+        #chat-form input {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .dark-theme #chat-form input {
+            background-color: #0f172a;
+            color: white;
+            border-color: #334155;
+        }
+
+        #chat-form button {
+            margin-left: 10px;
+            padding: 0 20px;
+            background-color: var(--accent-color-light);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #chat-form button:hover {
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 500px) {
+            header { padding: 40px 15px; }
+            main { margin: 20px; }
+            .about-me, .chat-section { padding: 20px; }
+            h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    
+    <div class="theme-switcher">
+        <input type="checkbox" id="theme-toggle">
+        <label for="theme-toggle">☀️ / 🌙</label>
+    </div>
+
+    <header>
+        <h1>Привет! Меня зовут Аделина.</h1>
+        <p class="subtitle">Мне 16 лет, и я учусь быть программистом.</p>
+    </header>
+
+    <main>
+        <section class="about-me">
+            <h2>Обо мне</h2>
+            <p>Я увлекаюсь веб-разработкой и алгоритмами. Сейчас активно изучаю HTML, CSS и JavaScript. Моя цель — создавать удобные и красивые сайты, а в будущем стать сильным fullstack-разработчиком. Я верю, что программирование учит мыслить логически и решать сложные задачи творчески.</p>
+        </section>
+
+        <section class="chat-section">
+            <h2>Поговори со мной (точнее, с моим ботом)</h2>
+            <div class="chat-container">
+                <div id="chat-messages"></div>
+                <form id="chat-form">
+                    <input type="text" id="user-input" placeholder="Напишите ваш вопрос..." autocomplete="off" required>
+                    <button type="submit">Отправить</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Аделина. Первый шаг к большой цели.</p>
+    </footer>
+
+    <script>
+        const GIGACHAT_API_URL = "https://gigachat.api.sbercloud.ru/v1/chat/completions";
+        const GIGACHAT_TOKEN = "ВАШ_API_ТОКЕН_ЗДЕСЬ"; 
+        const MODEL = "GigaChat";
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.remove('light-theme');
+            body.classList.add('dark-theme');
+            themeToggle.checked = true;
+        } else {
+            body.classList.add('light-theme');
+            body.classList.remove('dark-theme');
+            themeToggle.checked = false;
+        }
+
+        themeToggle.addEventListener('change', () => {
+            if (themeToggle.checked) {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', `${sender}-message`);
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function getBotResponse(userText) {
+            try {
+                const response = await fetch(GIGACHAT_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${GIGACHAT_TOKEN}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [
+                            {"role": "system", "content": "Ты — дружелюбный помощник на сайте-портфолио Аделины. Тебе 16 лет, ты хочешь стать программистом. Отвечай коротко, по-доброму и поддерживай её увлечение IT."},
+                            {"role": "user", "content": userText}
+                        ],
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка сети: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+
+            } catch (error) {
+                console.error("Ошибка при обращении к GigaChat:", error);
+                return "Извини, сейчас у меня возникли технические сложности. Попробуй написать чуть позже!";
+            }
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userText = userInput.value.trim();
+            if (!userText) return;
+
+            appendMessage(userText, 'user');
+            userInput.value = '';
+
+            appendMessage("...", 'bot');
+
+            const botText = await getBotResponse(userText);
+            
+            const botMessages = chatMessages.querySelectorAll('.bot-message');
+            const lastBotMessage = botMessages[botMessages.length - 1];
+            lastBotMessage.textContent = botText;
+        });
+    </script>
+</body>
+</html>
